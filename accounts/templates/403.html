@@ -1,0 +1,14 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Доступ ограничен{% endblock %}
+{% block breadcrumb_label %}Доступ ограничен{% endblock %}
+
+{% block content %}
+    <section class="panel">
+        <h1>Доступ ограничен</h1>
+        <p>Эта страница доступна пользователям с другой ролью.</p>
+        <div class="actions">
+            <a class="button" href="{% url 'accounts:dashboard' %}">Открыть мой кабинет</a>
+        </div>
+    </section>
+{% endblock %}

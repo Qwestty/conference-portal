@@ -1,0 +1,95 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Заявка №{{ submission.pk }}{% endblock %}
+{% block breadcrumb %}
+    <nav class="breadcrumbs" aria-label="Путь к странице">
+        <a href="{% url 'accounts:home' %}">Главная</a>
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'submissions:list' %}">Заявки</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Заявка №{{ submission.pk }}</span>
+    </nav>
+{% endblock %}
+
+{% block content %}
+    {% if submission_changed %}
+        <p class="form-notice" role="alert">Заявка уже изменилась. Ниже показано её текущее состояние.</p>
+    {% endif %}
+    <div class="submission-detail-layout{% if not review_form and not revision_form and not reviews %} single-column{% endif %}">
+        <section class="panel">
+            <span class="submission-status status-{{ submission.status }}">{{ submission.get_status_display }}</span>
+            <h1 class="submission-title">{{ submission.title }}</h1>
+            <dl class="account-details submission-meta">
+                <div>
+                    <dt>Конференция</dt>
+                    <dd>{{ submission.section.conference.title }}</dd>
+                </div>
+                <div>
+                    <dt>Секция</dt>
+                    <dd>{{ submission.section.title }}</dd>
+                </div>
+                <div>
+                    <dt>Участник</dt>
+                    <dd>{{ submission.author.get_username }}</dd>
+                </div>
+                <div>
+                    <dt>Дата подачи</dt>
+                    <dd>{{ submission.created_at|date:'d.m.Y H:i' }}</dd>
+                </div>
+            </dl>
+            <h2>Аннотация</h2>
+            <p class="submission-title">{{ submission.abstract|linebreaksbr }}</p>
+            <h2>Материалы доклада</h2>
+            <ul class="submission-list document-list">
+                <li>
+                    <p>Версия {{ submission.version }} · текущая</p>
+                    <a class="submission-title" href="{% url 'submissions:download' submission.pk %}">Скачать {{ submission.attachment_name }}</a>
+                </li>
+                {% for document in previous_versions %}
+                    <li>
+                        <p>Версия {{ document.version }}</p>
+                        <a class="submission-title" href="{% url 'submissions:download-version' submission.pk document.version %}">Скачать {{ document.attachment_name }}</a>
+                    </li>
+                {% endfor %}
+            </ul>
+        </section>
+        <div class="submission-side">
+            {% if review_form %}
+                <section class="panel">
+                    <h2>Рассмотреть заявку</h2>
+                    <form class="account-form" method="post" action="{% url 'submissions:review' submission.pk %}">
+                        {% csrf_token %}
+                        {% include 'submissions/_fields.html' with form=review_form %}
+                        <button class="button" type="submit">Сохранить решение</button>
+                    </form>
+                </section>
+            {% endif %}
+            {% if reviews %}
+                <section class="panel">
+                    <h2>История рассмотрения</h2>
+                    <ol class="submission-list">
+                        {% for review in reviews %}
+                            <li>
+                                <span class="submission-status status-{{ review.decision }}">{{ review.get_decision_display }}</span>
+                                <p class="review-meta">{{ review.created_at|date:'d.m.Y H:i' }} · Версия {{ review.version }} · {{ review.organizer.get_username }}</p>
+                                {% if review.comment %}
+                                    <p class="submission-title">{{ review.comment|linebreaksbr }}</p>
+                                {% endif %}
+                            </li>
+                        {% endfor %}
+                    </ol>
+                </section>
+            {% endif %}
+            {% if revision_form %}
+                <section class="panel">
+                    <h2>Отправить исправления</h2>
+                    <form class="account-form" method="post" enctype="multipart/form-data" action="{% url 'submissions:revise' submission.pk %}">
+                        {% csrf_token %}
+                        {% include 'submissions/_fields.html' with form=revision_form %}
+                        <button class="button" type="submit">Отправить на рассмотрение</button>
+                    </form>
+                </section>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

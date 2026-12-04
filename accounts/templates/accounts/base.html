@@ -1,0 +1,39 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Портал научной конференции{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'accounts/portal.css' %}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="shell header-layout">
+            <a class="brand" href="{% url 'accounts:home' %}">Портал конференции</a>
+            <nav aria-label="Основное меню">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'accounts:dashboard' %}">Личный кабинет</a>
+                    <form method="post" action="{% url 'accounts:logout' %}">
+                        {% csrf_token %}
+                        <button class="nav-button" type="submit">Выйти</button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'accounts:login' %}">Войти</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+    <main class="shell">
+        {% block breadcrumb %}
+            <nav class="breadcrumbs" aria-label="Путь к странице">
+                <a href="{% url 'accounts:home' %}">Главная</a>
+                <span aria-hidden="true">/</span>
+                <span aria-current="page">{% block breadcrumb_label %}{% endblock %}</span>
+            </nav>
+        {% endblock %}
+        {% block content %}{% endblock %}
+    </main>
+    <footer class="shell site-footer">Автор проекта — Курчанов Иван Сергеевич</footer>
+</body>
+</html>

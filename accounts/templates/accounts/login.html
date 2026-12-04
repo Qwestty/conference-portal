@@ -1,0 +1,17 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Вход в личный кабинет{% endblock %}
+{% block breadcrumb_label %}Вход{% endblock %}
+
+{% block content %}
+    <section class="panel auth-panel">
+        <h1>Вход в личный кабинет</h1>
+        <form class="account-form" method="post">
+            {% csrf_token %}
+            {{ form.as_div }}
+            {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+            <button class="button" type="submit">Войти</button>
+        </form>
+        <p class="form-footer"><a href="{% url 'accounts:register' %}">Зарегистрироваться как участник</a></p>
+    </section>
+{% endblock %}

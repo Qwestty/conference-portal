@@ -1,0 +1,23 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Подать заявку{% endblock %}
+{% block breadcrumb_label %}Подача заявки{% endblock %}
+
+{% block content %}
+    <section class="panel submission-editor">
+        <h1>Подать заявку</h1>
+        {% if has_sections %}
+            <form class="account-form submission-fields" method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                {% include 'submissions/_fields.html' %}
+                <div class="form-actions">
+                    <a href="{% url 'submissions:list' %}">Мои заявки</a>
+                    <button class="button" type="submit">Отправить заявку</button>
+                </div>
+            </form>
+        {% else %}
+            <p>Пока нет секций для подачи заявки. Обратись к администратору конференции.</p>
+            <p class="form-footer"><a href="{% url 'submissions:list' %}">Мои заявки</a></p>
+        {% endif %}
+    </section>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Кабинет · {{ role.label }}{% endblock %}
+{% block breadcrumb_label %}Личный кабинет{% endblock %}
+
+{% block content %}
+    <section class="panel">
+        {% if role == 'participant' %}
+            <h1>Кабинет участника</h1>
+        {% elif role == 'organizer' %}
+            <h1>Кабинет организатора</h1>
+        {% else %}
+            <h1>Кабинет администратора</h1>
+        {% endif %}
+        <dl class="account-details">
+            <div>
+                <dt>Имя пользователя</dt>
+                <dd>{{ user.get_username }}</dd>
+            </div>
+            <div>
+                <dt>Роль</dt>
+                <dd>{{ role.label }}</dd>
+            </div>
+        </dl>
+        <div class="actions">
+            {% if role == 'participant' %}
+                <a class="button" href="{% url 'submissions:create' %}">Подать заявку</a>
+                <a class="button secondary" href="{% url 'submissions:list' %}">Мои заявки</a>
+            {% elif role == 'organizer' %}
+                <a class="button" href="{% url 'submissions:list' %}">Заявки конференций</a>
+            {% else %}
+                <a class="button" href="{% url 'admin:auth_user_changelist' %}">Управлять пользователями</a>
+                <a class="button secondary" href="{% url 'admin:submissions_conference_changelist' %}">Управлять конференциями</a>
+            {% endif %}
+        </div>
+    </section>
+{% endblock %}

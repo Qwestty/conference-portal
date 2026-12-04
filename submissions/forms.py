@@ -1,0 +1,93 @@
+from pathlib import PurePath
+from zipfile import BadZipFile, ZipFile
+
+from django import forms
+
+from .models import Section, Submission
+
+
+MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024
+ATTACHMENT_HELP = 'PDF или DOCX, до 10 МБ.'
+
+
+def validate_attachment(attachment):
+    if attachment.size > MAX_ATTACHMENT_BYTES:
+        raise forms.ValidationError('Размер файла должен быть не больше 10 МБ.')
+
+    extension = PurePath(attachment.name).suffix.lower()
+    try:
+        if extension == '.pdf' and attachment.read(5) == b'%PDF-':
+            return
+        if extension == '.docx':
+            with ZipFile(attachment) as document:
+                if {'[Content_Types].xml', 'word/document.xml'}.issubset(document.namelist()):
+                    return
+    except (BadZipFile, UnicodeError):
+        pass
+    finally:
+        attachment.seek(0)
+
+    raise forms.ValidationError('Выбери корректный файл PDF или DOCX.')
+
+
+class SubmissionForm(forms.ModelForm):
+    class Meta:
+        model = Submission
+        fields = ['section', 'title', 'abstract', 'attachment']
+        widgets = {
+            'abstract': forms.Textarea(attrs={'rows': 4}),
+            'attachment': forms.FileInput(attrs={'accept': '.pdf,.docx'}),
+        }
+        help_texts = {'attachment': ATTACHMENT_HELP}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        section_field = self.fields['section']
+        section_field.queryset = Section.objects.select_related('conference')
+        conferences = {}
+        for section in section_field.queryset:
+            _, choices = conferences.setdefault(section.conference_id, (section.conference.title, []))
+            choices.append((section.pk, section.title))
+
+        section_field.widget.choices = [('', 'Выбери секцию'), *conferences.values()]
+        self.has_sections = bool(conferences)
+        self.fields['attachment'].validators.append(validate_attachment)
+
+
+class VersionForm(forms.Form):
+    version = forms.IntegerField(min_value=1, widget=forms.HiddenInput)
+
+
+class ReviewForm(VersionForm):
+    decision = forms.ChoiceField(
+        label='Решение',
+        choices=[
+            ('', 'Выбери решение'),
+            (Submission.Status.ACCEPTED, 'Принять заявку'),
+            (Submission.Status.REVISION, 'Вернуть на доработку'),
+            (Submission.Status.REJECTED, 'Отклонить заявку'),
+        ],
+    )
+    comment = forms.CharField(
+        label='Комментарий участнику',
+        required=False,
+        max_length=2000,
+        widget=forms.Textarea(attrs={'rows': 3}),
+        help_text='Укажи причину при возврате на доработку или отклонении.',
+    )
+
+    def clean(self):
+        fields = super().clean()
+        if fields.get('decision') in (Submission.Status.REVISION, Submission.Status.REJECTED):
+            if fields.get('comment') == '':
+                self.add_error('comment', 'Напиши причину решения для участника.')
+        return fields
+
+
+class RevisionForm(VersionForm):
+    attachment = forms.FileField(
+        label='Исправленный файл',
+        help_text=ATTACHMENT_HELP,
+        validators=[validate_attachment],
+        widget=forms.FileInput(attrs={'accept': '.pdf,.docx'}),
+    )

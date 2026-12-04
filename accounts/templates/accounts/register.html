@@ -1,0 +1,16 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Регистрация участника{% endblock %}
+{% block breadcrumb_label %}Регистрация{% endblock %}
+
+{% block content %}
+    <section class="panel auth-panel">
+        <h1>Регистрация участника</h1>
+        <form class="account-form" method="post">
+            {% csrf_token %}
+            {{ form.as_div }}
+            <button class="button" type="submit">Создать аккаунт</button>
+        </form>
+        <p class="form-footer"><a href="{% url 'accounts:login' %}">Войти в существующий аккаунт</a></p>
+    </section>
+{% endblock %}
