@@ -4,33 +4,44 @@
 {% block breadcrumb_label %}Заявки{% endblock %}
 
 {% block content %}
-    <section class="panel">
-        {% if role == 'participant' %}
-            <h1>Мои заявки</h1>
-        {% else %}
-            <h1>Заявки конференций</h1>
-        {% endif %}
-        {% if submissions %}
-            <ul class="submission-list">
-                {% for submission in submissions %}
-                    <li>
-                        <div class="submission-row">
-                            <a class="submission-title" href="{% url 'submissions:detail' submission.pk %}">{{ submission.title }}</a>
-                            <span class="submission-status status-{{ submission.status }}">{{ submission.get_status_display }}</span>
-                        </div>
-                        <p>{{ submission.section.conference.title }} · {{ submission.section.title }}</p>
-                        <p>{{ submission.created_at|date:'d.m.Y H:i' }}{% if role == 'organizer' %} · {{ submission.author.get_username }}{% endif %}</p>
-                    </li>
-                {% endfor %}
-            </ul>
-        {% else %}
-            <p>{% if role == 'participant' %}У тебя пока нет заявок.{% else %}Пока нет заявок по назначенным тебе конференциям.{% endif %}</p>
-        {% endif %}
-        <div class="actions">
+    <div class="page-heading">
+        <div>
             {% if role == 'participant' %}
-                <a class="button" href="{% url 'submissions:create' %}">Подать заявку</a>
+                <h1>Мои заявки</h1>
+                <p>Доклады, которые вы подали, и их текущие статусы.</p>
+            {% else %}
+                <h1>Заявки конференций</h1>
+                <p>Материалы участников ваших конференций.</p>
             {% endif %}
-            <a href="{% url 'accounts:dashboard' %}">Личный кабинет</a>
         </div>
-    </section>
+        {% if role == 'participant' %}
+            <a class="button" href="{% url 'submissions:create' %}">Подать заявку <span aria-hidden="true">↗</span></a>
+        {% endif %}
+    </div>
+    {% if submissions %}
+        <ul class="submission-list application-list" aria-label="Список заявок">
+            {% for submission in submissions %}
+                <li class="application-card">
+                    <span class="guide-icon icon-document application-icon" aria-hidden="true"></span>
+                    <div class="application-content">
+                        <a class="submission-title" href="{% url 'submissions:detail' submission.pk %}">{{ submission.title }}</a>
+                        <p>{{ submission.section.conference.title }} · {{ submission.section.title }}</p>
+                        <p class="application-meta"><time datetime="{{ submission.created_at|date:'c' }}">{{ submission.created_at|date:'d.m.Y H:i' }}</time>{% if role == 'organizer' %} · {{ submission.author.get_username }}{% endif %}</p>
+                    </div>
+                    <span class="submission-status status-{{ submission.status }}">{{ submission.get_status_display }}</span>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <section class="panel empty-panel">
+            <span class="guide-icon icon-document" aria-hidden="true"></span>
+            {% if role == 'participant' %}
+                <h2>У вас пока нет заявок</h2>
+                <p>После подачи доклада здесь появится его карточка со статусом.</p>
+            {% else %}
+                <h2>Заявок пока нет</h2>
+                <p>Здесь появятся заявки на назначенные вам конференции.</p>
+            {% endif %}
+        </section>
+    {% endif %}
 {% endblock %}

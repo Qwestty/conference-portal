@@ -1,18 +1,46 @@
 {% extends 'accounts/base.html' %}
+{% load static %}
 
+{% block main_class %}home-main{% endblock %}
 {% block breadcrumb %}{% endblock %}
 
 {% block content %}
-    <section class="panel home-panel">
-        <h1>Портал научной конференции</h1>
-        <p>Единый вход для участников, организаторов и администраторов.</p>
-        <div class="actions">
-            {% if user.is_authenticated %}
-                <a class="button" href="{% url 'accounts:dashboard' %}">Открыть личный кабинет</a>
-            {% else %}
-                <a class="button" href="{% url 'accounts:login' %}">Войти в кабинет</a>
-                <a class="button secondary" href="{% url 'accounts:register' %}">Зарегистрироваться</a>
-            {% endif %}
+    <section class="home-hero" aria-labelledby="home-title">
+        <div class="hero-copy">
+            <h1 id="home-title">Научные<br><span>конференции</span></h1>
+            <p>Подавайте доклады, следите за статусом заявки и получайте решения организаторов в личном кабинете.</p>
+            <div class="actions">
+                {% if user.is_authenticated %}
+                    <a class="button" href="{% url 'accounts:dashboard' %}">Открыть личный кабинет <span aria-hidden="true">↗</span></a>
+                {% else %}
+                    <a class="button" href="{% url 'accounts:register' %}">Зарегистрироваться <span aria-hidden="true">↗</span></a>
+                    <a class="button secondary" href="{% url 'accounts:login' %}">Войти в кабинет</a>
+                {% endif %}
+            </div>
         </div>
+        <div class="hero-photo">
+            <img src="{% static 'accounts/university-auditorium.webp' %}" alt="Слушатели на докладе в университетской аудитории" fetchpriority="high">
+        </div>
+    </section>
+
+    <section class="home-guide" id="participation" aria-labelledby="participation-title">
+        <h2 id="participation-title">Как участвовать</h2>
+        <ol class="guide-grid">
+            <li class="guide-card">
+                <span class="guide-icon icon-account" aria-hidden="true"></span>
+                <h3>Создайте аккаунт</h3>
+                <p>Зарегистрируйтесь, чтобы открыть личный кабинет участника.</p>
+            </li>
+            <li class="guide-card">
+                <span class="guide-icon icon-document" aria-hidden="true"></span>
+                <h3>Подайте заявку</h3>
+                <p>Выберите секцию, добавьте аннотацию и прикрепите доклад в PDF или DOCX.</p>
+            </li>
+            <li class="guide-card">
+                <span class="guide-icon icon-status" aria-hidden="true"></span>
+                <h3>Проверьте решение</h3>
+                <p>Откройте карточку заявки, чтобы увидеть статус или отправить исправления.</p>
+            </li>
+        </ol>
     </section>
 {% endblock %}

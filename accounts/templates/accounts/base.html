@@ -4,27 +4,33 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f8f7fc">
     <title>{% block title %}Портал научной конференции{% endblock %}</title>
     <link rel="stylesheet" href="{% static 'accounts/portal.css' %}">
 </head>
 <body>
+    <a class="skip-link" href="#main-content">К содержанию</a>
     <header class="site-header">
         <div class="shell header-layout">
-            <a class="brand" href="{% url 'accounts:home' %}">Портал конференции</a>
-            <nav aria-label="Основное меню">
+            <a class="brand" href="{% url 'accounts:home' %}">
+                <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span>Научный портал</span>
+            </a>
+            <nav class="site-nav" aria-label="Основное меню">
                 {% if user.is_authenticated %}
-                    <a href="{% url 'accounts:dashboard' %}">Личный кабинет</a>
+                    <a class="nav-link" href="{% url 'accounts:dashboard' %}">Личный кабинет</a>
                     <form method="post" action="{% url 'accounts:logout' %}">
                         {% csrf_token %}
                         <button class="nav-button" type="submit">Выйти</button>
                     </form>
                 {% else %}
-                    <a href="{% url 'accounts:login' %}">Войти</a>
+                    <a class="nav-link nav-guide" href="{% url 'accounts:home' %}#participation">Как участвовать</a>
+                    <a class="nav-button" href="{% url 'accounts:login' %}">Войти <span aria-hidden="true">↗</span></a>
                 {% endif %}
             </nav>
         </div>
     </header>
-    <main class="shell">
+    <main id="main-content" class="shell site-main {% block main_class %}{% endblock %}">
         {% block breadcrumb %}
             <nav class="breadcrumbs" aria-label="Путь к странице">
                 <a href="{% url 'accounts:home' %}">Главная</a>
@@ -34,6 +40,9 @@
         {% endblock %}
         {% block content %}{% endblock %}
     </main>
-    <footer class="shell site-footer">Автор проекта — Курчанов Иван Сергеевич</footer>
+    <footer class="shell site-footer">
+        <span>Портал научных конференций</span>
+        <span>Автор проекта — Курчанов Иван Сергеевич</span>
+    </footer>
 </body>
 </html>

@@ -4,34 +4,71 @@
 {% block breadcrumb_label %}Личный кабинет{% endblock %}
 
 {% block content %}
-    <section class="panel">
-        {% if role == 'participant' %}
-            <h1>Кабинет участника</h1>
-        {% elif role == 'organizer' %}
-            <h1>Кабинет организатора</h1>
-        {% else %}
-            <h1>Кабинет администратора</h1>
-        {% endif %}
-        <dl class="account-details">
-            <div>
-                <dt>Имя пользователя</dt>
-                <dd>{{ user.get_username }}</dd>
-            </div>
-            <div>
-                <dt>Роль</dt>
-                <dd>{{ role.label }}</dd>
-            </div>
-        </dl>
-        <div class="actions">
+    <section class="cabinet-banner">
+        <div>
             {% if role == 'participant' %}
-                <a class="button" href="{% url 'submissions:create' %}">Подать заявку</a>
-                <a class="button secondary" href="{% url 'submissions:list' %}">Мои заявки</a>
+                <h1>Кабинет участника</h1>
+                <p>Здесь можно подать доклад и проверить решение организатора.</p>
             {% elif role == 'organizer' %}
-                <a class="button" href="{% url 'submissions:list' %}">Заявки конференций</a>
+                <h1>Кабинет организатора</h1>
+                <p>Рассматривайте заявки и материалы своих конференций.</p>
             {% else %}
-                <a class="button" href="{% url 'admin:auth_user_changelist' %}">Управлять пользователями</a>
-                <a class="button secondary" href="{% url 'admin:submissions_conference_changelist' %}">Управлять конференциями</a>
+                <h1>Кабинет администратора</h1>
+                <p>Управляйте конференциями, секциями и учётными записями.</p>
             {% endif %}
         </div>
+        <div class="cabinet-user">
+            <span class="guide-icon icon-account" aria-hidden="true"></span>
+            <div>
+                <strong>{{ user.get_username }}</strong>
+                <span>{{ role.label }}</span>
+            </div>
+        </div>
     </section>
+
+    {% url 'submissions:program-list' as program_url %}
+    <div class="cabinet-grid">
+        {% if role == 'participant' %}
+            <a class="cabinet-card" href="{% url 'submissions:create' %}">
+                <span class="guide-icon icon-document" aria-hidden="true"></span>
+                <h2>Подать заявку</h2>
+                <p>Выбрать секцию и приложить доклад.</p>
+                <span class="card-arrow" aria-hidden="true">↗</span>
+            </a>
+            <a class="cabinet-card" href="{% url 'submissions:list' %}">
+                <span class="guide-icon icon-status" aria-hidden="true"></span>
+                <h2>Мои заявки</h2>
+                <p>Открыть свои доклады и историю рассмотрения.</p>
+                <span class="card-arrow" aria-hidden="true">↗</span>
+            </a>
+        {% elif role == 'organizer' %}
+            <a class="cabinet-card" href="{% url 'submissions:list' %}">
+                <span class="guide-icon icon-document" aria-hidden="true"></span>
+                <h2>Заявки конференций</h2>
+                <p>Посмотреть материалы, принять заявку или вернуть её на доработку.</p>
+                <span class="card-arrow" aria-hidden="true">↗</span>
+            </a>
+        {% else %}
+            <a class="cabinet-card" href="{% url 'admin:auth_user_changelist' %}">
+                <span class="guide-icon icon-account" aria-hidden="true"></span>
+                <h2>Управлять пользователями</h2>
+                <p>Проверить учётные записи и назначить организаторов.</p>
+                <span class="card-arrow" aria-hidden="true">↗</span>
+            </a>
+            <a class="cabinet-card" href="{% url 'admin:submissions_conference_changelist' %}">
+                <span class="guide-icon icon-calendar" aria-hidden="true"></span>
+                <h2>Управлять конференциями</h2>
+                <p>Настроить конференции и секции для подачи заявок.</p>
+                <span class="card-arrow" aria-hidden="true">↗</span>
+            </a>
+        {% endif %}
+        {% if program_url and role != 'administrator' %}
+            <a class="cabinet-card" href="{{ program_url }}">
+                <span class="guide-icon icon-calendar" aria-hidden="true"></span>
+                <h2>Программа конференций</h2>
+                <p>{% if role == 'organizer' %}Назначить время докладов и опубликовать расписание.{% else %}Посмотреть опубликованное расписание докладов.{% endif %}</p>
+                <span class="card-arrow" aria-hidden="true">↗</span>
+            </a>
+        {% endif %}
+    </div>
 {% endblock %}

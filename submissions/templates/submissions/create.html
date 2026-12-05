@@ -5,7 +5,13 @@
 
 {% block content %}
     <section class="panel submission-editor">
-        <h1>Подать заявку</h1>
+        <div class="editor-heading">
+            <span class="guide-icon icon-document" aria-hidden="true"></span>
+            <div>
+                <h1>Подать заявку</h1>
+                <p>Выберите секцию и добавьте материалы доклада.</p>
+            </div>
+        </div>
         {% if has_sections %}
             <form class="account-form submission-fields" method="post" enctype="multipart/form-data">
                 {% csrf_token %}
