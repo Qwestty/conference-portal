@@ -15,12 +15,14 @@ def register(request):
     if request.user.is_authenticated:
         return redirect('accounts:dashboard')
 
-    form = UserCreationForm(request.POST if request.method == 'POST' else None)
-    if request.method == 'POST' and form.is_valid():
-        # Django сохраняет хеш пароля и проверяет его при следующем входе.
-        user = form.save()
-        login(request, user)
-        return redirect('accounts:dashboard')
+    if request.method == 'POST':
+        form = UserCreationForm(request.POST)
+        if form.is_valid():
+            user = form.save()
+            login(request, user)
+            return redirect('accounts:dashboard')
+    else:
+        form = UserCreationForm()
 
     return render(request, 'accounts/register.html', {'form': form})
 
@@ -35,7 +37,6 @@ def dashboard(request):
 @never_cache
 @login_required
 def role_dashboard(request, role):
-    # Проверка выполняется и при открытии кабинета по прямой ссылке.
     if role_for(request.user) != role:
         raise PermissionDenied
     return render(request, 'accounts/dashboard.html', {'role': role})

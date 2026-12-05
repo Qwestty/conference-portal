@@ -179,8 +179,45 @@ p { margin: 0; color: var(--muted); }
 .hero-copy .actions { margin-top: 1.7rem; }
 .hero-photo { min-width: 0; min-height: 19rem; position: relative; background: #332348; }
 .hero-photo img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; object-position: 54% 53%; }
-.home-guide { margin-top: clamp(2rem, 4.5vw, 3.5rem); scroll-margin-top: 1rem; }
-.home-guide h2 { margin-bottom: 1.05rem; font-size: clamp(1.5rem, 3vw, 2.05rem); letter-spacing: -.04em; }
+.home-guide, .home-faq { margin-top: clamp(2rem, 4.5vw, 3.5rem); scroll-margin-top: 1rem; }
+.home-guide h2, .home-faq h2 { margin-bottom: 1.05rem; font-size: clamp(1.5rem, 3vw, 2.05rem); letter-spacing: -.04em; }
+
+.home-faq {
+    display: grid;
+    grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr);
+    gap: .6rem 1.5rem;
+    padding: clamp(1.1rem, 3.7vw, 2.25rem);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--paper);
+}
+
+.faq-item + .faq-item { border-top: 1px solid var(--border); }
+.faq-item summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: .9rem;
+    padding: .8rem 0;
+    color: var(--ink);
+    font-weight: 650;
+    cursor: pointer;
+    list-style: none;
+}
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary::after {
+    content: "";
+    flex: none;
+    width: .5rem;
+    height: .5rem;
+    margin-inline-end: .2rem;
+    border: solid var(--accent);
+    border-width: 0 2px 2px 0;
+    transform: translateY(-2px) rotate(45deg);
+}
+.faq-item[open] summary::after { transform: translateY(2px) rotate(225deg); }
+.faq-item summary:hover { color: var(--accent-hover); }
+.faq-item p { padding-bottom: .95rem; }
 
 .guide-grid, .cabinet-grid {
     display: grid;
@@ -237,6 +274,25 @@ p { margin: 0; color: var(--muted); }
 .auth-icon { margin-bottom: 1rem; }
 .auth-panel .account-form { margin-top: 1.5rem; }
 .auth-panel .account-form > .button { width: 100%; }
+
+.registration-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 33rem) minmax(0, 21rem);
+    justify-content: center;
+    align-items: start;
+    gap: 1rem;
+}
+.registration-layout .auth-panel { width: 100%; margin: 0; }
+.registration-guide {
+    padding: clamp(1.1rem, 3vw, 1.65rem);
+    border: 1px solid #e3d9fa;
+    border-radius: var(--radius);
+    background: #f3edff;
+}
+.registration-steps { display: grid; gap: .85rem; margin: 1rem 0; padding: 0; list-style: none; }
+.registration-steps li { display: flex; align-items: center; gap: .65rem; }
+.registration-steps .guide-icon { width: 2rem; height: 2rem; margin: 0; background: var(--paper); }
+.registration-guide a { font-size: .9rem; font-weight: 650; }
 
 .cabinet-banner {
     display: flex;
@@ -312,6 +368,31 @@ p { margin: 0; color: var(--muted); }
 .errorlist { color: #972e4c; font-size: .9rem; font-weight: 650; }
 .form-footer { margin-top: 1.15rem; font-size: .925rem; }
 
+.auth-field { min-width: 0; }
+.auth-field label { margin-bottom: .55rem; }
+.auth-input input:focus-visible { outline-width: 2px; outline-offset: -2px; }
+.auth-field .helptext { margin-top: .55rem; }
+.auth-input-password { display: flex; gap: .45rem; }
+.auth-input-password input { min-width: 0; flex: 1; }
+.password-toggle {
+    flex-shrink: 0;
+    min-height: 2.85rem;
+    padding: .4rem .8rem;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--paper);
+    color: var(--accent-hover);
+    font: inherit;
+    font-size: .86rem;
+    font-weight: 650;
+    cursor: pointer;
+}
+.password-toggle:hover { background: var(--tint); border-color: #b6a4ef; }
+.password-match { font-size: .87rem; font-weight: 650; }
+.password-match:not(:empty) { margin-top: .55rem; }
+.password-match[data-state="match"] { color: #1b6348; }
+.password-match[data-state="mismatch"] { color: #8e2d4d; }
+
 .submission-fields { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); }
 .submission-fields > * { grid-column: 1 / -1; }
 .submission-fields [data-field="section"], .submission-fields [data-field="title"] { grid-column: auto; }
@@ -347,6 +428,30 @@ p { margin: 0; color: var(--muted); }
 .submission-title { overflow-wrap: anywhere; }
 .submission-list .submission-title { font-weight: 700; }
 
+.application-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 13rem);
+    gap: .65rem 1rem;
+    margin-bottom: .95rem;
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    background: var(--paper);
+}
+.application-filters label { display: block; margin-bottom: .4rem; font-size: .87rem; font-weight: 650; }
+.application-filters input, .application-filters select {
+    width: 100%;
+    min-width: 0;
+    min-height: 2.65rem;
+    padding: .45rem .65rem;
+    border: 1px solid #c8c0da;
+    border-radius: 9px;
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+}
+.filter-count { grid-column: 1 / -1; font-size: .85rem; }
+.application-no-results { max-width: none; }
 .application-list { display: grid; gap: .7rem; }
 .application-list .application-card {
     display: grid;
@@ -363,6 +468,11 @@ p { margin: 0; color: var(--muted); }
 .application-content .application-meta { margin-top: .2rem; font-size: .8rem; }
 .empty-panel h2 { margin-bottom: .35rem; }
 .empty-panel p { margin: 0; }
+
+.password-toggle[hidden],
+.application-filters[hidden],
+.application-list .application-card[hidden],
+.application-no-results[hidden] { display: none; }
 
 .submission-detail-layout {
     display: grid;
@@ -424,6 +534,8 @@ p { margin: 0; color: var(--muted); }
 @media (max-width: 645px) {
     .shell { width: calc(100% - 2rem); }
     .site-main { padding-block: 1.25rem 2.7rem; }
+    .home-faq, .application-filters { grid-template-columns: minmax(0, 1fr); }
+    .registration-layout { grid-template-columns: minmax(0, 33rem); }
     .submission-fields, .submission-detail-layout { grid-template-columns: minmax(0, 1fr); }
     .submission-fields [data-field="section"], .submission-fields [data-field="title"] { grid-column: 1 / -1; }
     .application-list .application-card { grid-template-columns: minmax(0, 1fr) auto; gap: .45rem .6rem; padding: .85rem .75rem; }

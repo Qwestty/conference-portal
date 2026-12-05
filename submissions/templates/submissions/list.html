@@ -19,9 +19,25 @@
         {% endif %}
     </div>
     {% if submissions %}
+        <div class="application-filters" data-submission-filters hidden>
+            <div>
+                <label for="submission-search">Поиск по заявкам</label>
+                <input type="search" id="submission-search" placeholder="Название, конференция или секция">
+            </div>
+            <div>
+                <label for="submission-status-filter">Статус</label>
+                <select id="submission-status-filter">
+                    <option value="">Все статусы</option>
+                    {% for value, label in submission_statuses %}
+                        <option value="{{ value }}">{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <p class="filter-count" data-submission-count role="status"></p>
+        </div>
         <ul class="submission-list application-list" aria-label="Список заявок">
             {% for submission in submissions %}
-                <li class="application-card">
+                <li class="application-card" data-submission-status="{{ submission.status }}">
                     <span class="guide-icon icon-document application-icon" aria-hidden="true"></span>
                     <div class="application-content">
                         <a class="submission-title" href="{% url 'submissions:detail' submission.pk %}">{{ submission.title }}</a>
@@ -32,6 +48,7 @@
                 </li>
             {% endfor %}
         </ul>
+        <p class="panel application-no-results" data-submission-no-results hidden>Попробуйте изменить запрос или выбрать другой статус.</p>
     {% else %}
         <section class="panel empty-panel">
             <span class="guide-icon icon-document" aria-hidden="true"></span>

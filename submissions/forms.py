@@ -44,13 +44,18 @@ class SubmissionForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         section_field = self.fields['section']
         section_field.queryset = Section.objects.select_related('conference')
-        conferences = {}
-        for section in section_field.queryset:
-            _, choices = conferences.setdefault(section.conference_id, (section.conference.title, []))
-            choices.append((section.pk, section.title))
 
-        section_field.widget.choices = [('', 'Выбери секцию'), *conferences.values()]
-        self.has_sections = bool(conferences)
+        choices_by_conference = {}
+        for section in section_field.queryset:
+            conference_id = section.conference_id
+            if conference_id not in choices_by_conference:
+                choices_by_conference[conference_id] = (section.conference.title, [])
+
+            _, section_choices = choices_by_conference[conference_id]
+            section_choices.append((section.pk, section.title))
+
+        section_field.widget.choices = [('', 'Выбери секцию'), *choices_by_conference.values()]
+        self.has_sections = bool(choices_by_conference)
         self.fields['attachment'].validators.append(validate_attachment)
 
 
@@ -78,9 +83,11 @@ class ReviewForm(VersionForm):
 
     def clean(self):
         fields = super().clean()
-        if fields.get('decision') in (Submission.Status.REVISION, Submission.Status.REJECTED):
-            if fields.get('comment') == '':
-                self.add_error('comment', 'Напиши причину решения для участника.')
+        decision_needs_comment = fields.get('decision') in (Submission.Status.REVISION, Submission.Status.REJECTED)
+
+        if decision_needs_comment and fields.get('comment') == '':
+            self.add_error('comment', 'Напиши причину решения для участника.')
+
         return fields
 
 

@@ -14,6 +14,5 @@ class Migration(migrations.Migration):
     ]
 
     operations = [
-        # При откате сохраняем группу и уже выданные права пользователей.
         migrations.RunPython(create_organizers_group, migrations.RunPython.noop),
     ]

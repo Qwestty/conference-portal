@@ -15,10 +15,13 @@ from .services import SubmissionChanged, record_review, resubmit_file
 
 def accessible_submissions(user, role):
     submissions = Submission.objects.select_related('author', 'section__conference')
+
     if role == Role.PARTICIPANT:
         return submissions.filter(author=user)
+
     if role == Role.ORGANIZER:
         return submissions.filter(section__conference__organizers=user)
+
     raise PermissionDenied
 
 
@@ -30,6 +33,7 @@ def submission_list(request):
     return render(request, 'submissions/list.html', {
         'role': role,
         'submissions': accessible_submissions(request.user, role),
+        'submission_statuses': Submission.Status.choices,
     })
 
 
@@ -42,21 +46,24 @@ def create_submission(request):
 
     if request.method == 'POST':
         form = SubmissionForm(request.POST, request.FILES)
-        if form.is_valid():
-            submission = form.save(commit=False)
-            attachment = form.cleaned_data['attachment']
-            submission.author = request.user
-            submission.attachment_name = attachment.name
-            submission.attachment.save(attachment.name, attachment, save=False)
-            try:
-                submission.save()
-            except DatabaseError:
-                # Удаляем файл, если запись заявки не удалось сохранить.
-                submission.attachment.delete(save=False)
-                raise
-            return redirect('submissions:detail', pk=submission.pk)
     else:
         form = SubmissionForm()
+
+    if form.is_bound and form.is_valid():
+        submission = form.save(commit=False)
+        submission.author = request.user
+
+        attachment = form.cleaned_data['attachment']
+        submission.attachment_name = attachment.name
+        submission.attachment.save(attachment.name, attachment, save=False)
+
+        try:
+            submission.save()
+        except DatabaseError:
+            submission.attachment.delete(save=False)
+            raise
+
+        return redirect('submissions:detail', pk=submission.pk)
 
     return render(request, 'submissions/create.html', {
         'form': form,
@@ -98,6 +105,7 @@ def review_submission(request, pk):
     role = role_for(request.user)
     if role != Role.ORGANIZER:
         raise PermissionDenied
+
     submissions = accessible_submissions(request.user, role)
     submission = get_object_or_404(submissions, pk=pk)
     if submission.status != Submission.Status.SUBMITTED:
@@ -106,10 +114,21 @@ def review_submission(request, pk):
     form = ReviewForm(request.POST)
     if not form.is_valid():
         return render_detail(request, submission, role, review_form=form)
+
+    fields = form.cleaned_data
     try:
-        record_review(submissions, submission, request.user, **form.cleaned_data)
+        record_review(
+            submissions,
+            submission,
+            request.user,
+            decision=fields['decision'],
+            comment=fields['comment'],
+            version=fields['version'],
+        )
     except SubmissionChanged:
-        return render_detail(request, get_object_or_404(submissions, pk=pk), role, status=409)
+        current_submission = get_object_or_404(submissions, pk=pk)
+        return render_detail(request, current_submission, role, status=409)
+
     return redirect('submissions:detail', pk=pk)
 
 
@@ -120,6 +139,7 @@ def revise_submission(request, pk):
     role = role_for(request.user)
     if role != Role.PARTICIPANT:
         raise PermissionDenied
+
     submissions = accessible_submissions(request.user, role)
     submission = get_object_or_404(submissions, pk=pk)
     if submission.status != Submission.Status.REVISION:
@@ -128,10 +148,19 @@ def revise_submission(request, pk):
     form = RevisionForm(request.POST, request.FILES)
     if not form.is_valid():
         return render_detail(request, submission, role, revision_form=form)
+
+    fields = form.cleaned_data
     try:
-        resubmit_file(submissions, submission, **form.cleaned_data)
+        resubmit_file(
+            submissions,
+            submission,
+            attachment=fields['attachment'],
+            version=fields['version'],
+        )
     except SubmissionChanged:
-        return render_detail(request, get_object_or_404(submissions, pk=pk), role, status=409)
+        current_submission = get_object_or_404(submissions, pk=pk)
+        return render_detail(request, current_submission, role, status=409)
+
     return redirect('submissions:detail', pk=pk)
 
 

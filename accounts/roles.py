@@ -11,7 +11,6 @@ class Role(models.TextChoices):
 
 
 def role_for(user):
-    # Роль определяется по данным учётной записи после проверки входа.
     if user.is_superuser:
         return Role.ADMINISTRATOR
     if user.groups.filter(name=ORGANIZERS_GROUP).exists():

@@ -7,6 +7,7 @@
     <meta name="theme-color" content="#f8f7fc">
     <title>{% block title %}Портал научной конференции{% endblock %}</title>
     <link rel="stylesheet" href="{% static 'accounts/portal.css' %}">
+    <script defer src="{% static 'accounts/portal.js' %}"></script>
 </head>
 <body>
     <a class="skip-link" href="#main-content">К содержанию</a>
@@ -42,6 +43,7 @@
     </main>
     <footer class="shell site-footer">
         <span>Портал научных конференций</span>
+        <a href="{% url 'accounts:home' %}#faq">Частые вопросы</a>
         <span>Автор проекта — Курчанов Иван Сергеевич</span>
     </footer>
 </body>
