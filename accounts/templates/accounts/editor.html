@@ -1,0 +1,23 @@
+{% extends 'accounts/base.html' %}
+{% block title %}{{ title }} · Научный портал{% endblock %}
+{% block breadcrumb_label %}{{ title }}{% endblock %}
+{% block content %}
+<section class="workspace-editor">
+    <a href="{% url 'accounts:dashboard' %}">← Личный кабинет</a>
+    <h1>{{ title }}</h1>
+    {% if personal %}<p>{{ user.username }} · <a href="{% url 'accounts:password' %}">Изменить пароль</a></p>{% endif %}
+    {% if item %}<h2>{{ item }}</h2>{% endif %}
+    {% if area == 'feedback' %}
+        <p>{{ item.name }} · {{ item.email }} · {{ item.created_at }}</p>
+        {{ item.text|linebreaks }}
+    {% endif %}
+    <form method="post" class="account-form">
+        {% csrf_token %}
+        {{ form.as_div }}
+        <div class="workspace-actions">
+            <button class="button" type="submit">Сохранить</button>
+            {% if area %}<a href="{% url 'accounts:control' area %}">Вернуться к списку</a>{% endif %}
+        </div>
+    </form>
+</section>
+{% endblock %}

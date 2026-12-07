@@ -3,12 +3,18 @@ from django.urls import path
 from django.views.generic import TemplateView
 
 from . import public_views, views
+from . import workspace
 from .roles import Role
 
 
 app_name = 'accounts'
 
 urlpatterns = [
+    path('cabinet/profile/', workspace.profile, name='profile'),
+    path('cabinet/password/', workspace.ChangePassword.as_view(), name='password'),
+    path('control/<slug:area>/', workspace.control, name='control'),
+    path('control/<slug:area>/new/', workspace.edit, name='new'),
+    path('control/<slug:area>/<int:pk>/', workspace.edit, name='edit'),
     path('', TemplateView.as_view(template_name='accounts/home.html'), name='home'),
     path('conferences/', public_views.conferences, name='conferences'),
     path('sections/', public_views.sections, name='sections'),

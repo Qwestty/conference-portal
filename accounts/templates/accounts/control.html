@@ -1,0 +1,73 @@
+{% extends 'accounts/base.html' %}
+{% block title %}{{ title }} · Управление{% endblock %}
+{% block breadcrumb_label %}{{ title }}{% endblock %}
+{% block content %}
+<a href="{% url 'accounts:administrator' %}">← Кабинет администратора</a>
+<h1>{{ title }}</h1>
+{% if area == 'statistics' %}
+    <p>Всего заявок — {{ total }}. Нерассмотренных обращений — {{ unread }}.</p>
+    {% for label, count in totals %}
+        <div class="workspace-row">
+            <strong>{{ label }} · {{ count }}</strong>
+            <progress aria-label="{{ label }}" max="{{ total|default:1 }}" value="{{ count }}"></progress>
+        </div>
+    {% endfor %}
+{% else %}
+    <form class="account-form" method="get">
+        <div class="workspace-actions">
+            <input type="search" name="q" aria-label="Поиск" placeholder="Поиск" value="{{ query }}">
+            {% if area == 'submissions' %}
+                <select name="status" aria-label="Статус">
+                    <option value="">Все статусы</option>
+                    {% for key, label in choices %}
+                        <option value="{{ key }}" {% if key == status %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            {% endif %}
+            <button class="button" type="submit">Найти</button>
+            <a href="{% url 'accounts:control' area %}">Сбросить</a>
+            {% if area == 'conferences' or area == 'sections' %}
+                <a class="button secondary" href="{% url 'accounts:new' area %}">Добавить</a>
+            {% elif area == 'users' %}
+                <a href="{% url 'admin:auth_user_add' %}">Создать пользователя</a>
+            {% endif %}
+        </div>
+    </form>
+    {% for item in page %}
+        <article class="workspace-row">
+            <div>
+                {% if area == 'users' %}
+                    <strong>{{ item.username }}</strong> · {{ item.get_full_name }}
+                    {% if item.is_superuser %} · Администратор{% endif %}
+                    {% if not item.is_active %} · Отключён{% endif %}
+                {% elif area == 'history' %}
+                    {{ item.action_time }} · {{ item.user }} · {{ item.get_action_flag_display }} · {{ item.object_repr }}
+                {% elif area == 'submissions' %}
+                    <strong>{{ item.title }}</strong>
+                    <p>{{ item.author }} · {{ item.section.conference }} · {{ item.get_status_display }}</p>
+                    {{ item.abstract|linebreaksbr }}
+                {% elif area == 'feedback' %}
+                    <strong>{{ item.subject }}</strong> · {{ item.name }} · {{ item.created_at }}
+                    {% if not item.is_read %} · Новое{% endif %}
+                {% else %}
+                    <strong>{{ item.title }}</strong>
+                    {% if item.conference %} · {{ item.conference }}{% endif %}
+                    {% if item.event_date %} · {{ item.event_date }}{% endif %}
+                {% endif %}
+            </div>
+            {% if editable and not item.is_superuser %}
+                <a href="{% url 'accounts:edit' area item.pk %}">Открыть</a>
+            {% endif %}
+        </article>
+    {% empty %}
+        <p>Записей нет.</p>
+    {% endfor %}
+    {% if page.has_other_pages %}
+        <nav class="workspace-actions" aria-label="Страницы списка">
+            {% if page.has_previous %}<a href="{% querystring page=page.previous_page_number %}">Назад</a>{% endif %}
+            {{ page.number }} из {{ page.paginator.num_pages }}
+            {% if page.has_next %}<a href="{% querystring page=page.next_page_number %}">Далее</a>{% endif %}
+        </nav>
+    {% endif %}
+{% endif %}
+{% endblock %}

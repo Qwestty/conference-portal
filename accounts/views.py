@@ -7,6 +7,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
 from .roles import role_for
+from .workspace import AREAS
 
 
 @never_cache
@@ -39,4 +40,4 @@ def dashboard(request):
 def role_dashboard(request, role):
     if role_for(request.user) != role:
         raise PermissionDenied
-    return render(request, 'accounts/dashboard.html', {'role': role})
+    return render(request, 'accounts/dashboard.html', {'role': role, 'areas': AREAS})

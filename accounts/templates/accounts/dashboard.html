@@ -27,6 +27,11 @@
     </section>
 
     <div class="cabinet-grid">
+        <a class="cabinet-card" href="{% url 'accounts:profile' %}">
+            <span class="guide-icon icon-account" aria-hidden="true"></span>
+            <h2>Мой профиль</h2>
+            <p>Изменить личные данные, контакты и пароль.</p>
+        </a>
         {% if role == 'participant' %}
             <a class="cabinet-card" href="{% url 'submissions:create' %}">
                 <span class="guide-icon icon-document" aria-hidden="true"></span>
@@ -66,24 +71,14 @@
                 <span class="card-arrow" aria-hidden="true">↗</span>
             </a>
         {% else %}
-            <a class="cabinet-card" href="{% url 'admin:auth_user_changelist' %}">
-                <span class="guide-icon icon-account" aria-hidden="true"></span>
-                <h2>Управлять пользователями</h2>
-                <p>Проверить учётные записи и назначить организаторов.</p>
-                <span class="card-arrow" aria-hidden="true">↗</span>
-            </a>
-            <a class="cabinet-card" href="{% url 'admin:submissions_conference_changelist' %}">
-                <span class="guide-icon icon-calendar" aria-hidden="true"></span>
-                <h2>Управлять конференциями</h2>
-                <p>Настроить конференции и секции для подачи заявок.</p>
-                <span class="card-arrow" aria-hidden="true">↗</span>
-            </a>
-            <a class="cabinet-card" href="{% url 'admin:accounts_feedback_changelist' %}">
-                <span class="guide-icon icon-document" aria-hidden="true"></span>
-                <h2>Обращения</h2>
-                <p>Просмотреть сообщения из формы обратной связи.</p>
-                <span class="card-arrow" aria-hidden="true">↗</span>
-            </a>
+            {% for area, title in areas.items %}
+                <a class="cabinet-card" href="{% url 'accounts:control' area %}">
+                    <span class="guide-icon icon-document" aria-hidden="true"></span>
+                    <h2>{{ title }}</h2>
+                    <span class="card-arrow" aria-hidden="true">↗</span>
+                </a>
+            {% endfor %}
+            <a href="{% url 'admin:index' %}" class="cabinet-card"><h2>Панель Django</h2></a>
         {% endif %}
         {% if role != 'administrator' %}
             <a class="cabinet-card" href="{% url 'submissions:notifications' %}">
