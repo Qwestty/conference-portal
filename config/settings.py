@@ -116,3 +116,16 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+if not DEBUG:
+    MAILERS['default'] = {
+        'BACKEND': 'django.core.mail.backends.smtp.EmailBackend',
+        'OPTIONS': {
+            'host': environ.get('SMTP_HOST', 'localhost'),
+            'port': int(environ.get('SMTP_PORT', '587')),
+            'username': environ.get('SMTP_USER', ''),
+            'password': environ.get('SMTP_PASSWORD', ''),
+            'use_tls': True,
+            'timeout': 10,
+        },
+    }
