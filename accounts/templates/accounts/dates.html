@@ -1,0 +1,25 @@
+{% extends 'accounts/public_page.html' %}
+
+{% block page_intro %}<p>Срок приёма материалов и дата проведения для каждого мероприятия.</p>{% endblock %}
+
+{% block page_content %}
+    <div class="information-grid">
+        {% for conference in conferences %}
+            <article class="panel information-card">
+                <h2>{{ conference.title }}</h2>
+                <dl class="account-details">
+                    <div>
+                        <dt>Подать доклад до</dt>
+                        <dd>{{ conference.submission_deadline|date:'d.m.Y'|default:'Срок уточняется' }}</dd>
+                    </div>
+                    <div>
+                        <dt>Дата конференции</dt>
+                        <dd>{{ conference.event_date|date:'d.m.Y'|default:'Дата уточняется' }}</dd>
+                    </div>
+                </dl>
+            </article>
+        {% empty %}
+            <div class="panel empty-panel"><p>Сроки будут опубликованы после добавления конференции.</p></div>
+        {% endfor %}
+    </div>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends 'accounts/public_page.html' %}
+
+{% block page_intro %}<p>Выберите направление, которому соответствует тема доклада.</p>{% endblock %}
+
+{% block page_content %}
+    {% regroup sections by conference as conference_sections %}
+    <div class="information-grid">
+        {% for item in conference_sections %}
+            <article class="panel information-card" id="conference-{{ item.grouper.pk }}">
+                <h2>{{ item.grouper.title }}</h2>
+                <ul class="content-list">
+                    {% for section in item.list %}
+                        <li>{{ section.title }}</li>
+                    {% endfor %}
+                </ul>
+            </article>
+        {% empty %}
+            <div class="panel empty-panel"><p>Секции появятся после составления списка направлений.</p></div>
+        {% endfor %}
+    </div>
+{% endblock %}

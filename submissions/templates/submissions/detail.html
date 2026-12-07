@@ -52,6 +52,14 @@
                     </li>
                 {% endfor %}
             </ul>
+            <div class="actions">
+                <a class="button secondary" href="{% url 'submissions:conversation' submission.pk %}">Переписка по заявке</a>
+                {% if role == 'organizer' and submission.status == 'accepted' %}
+                    <a href="{% url 'submissions:edit-program' submission.pk %}">Добавить в программу</a>
+                {% elif role == 'participant' and submission.program_entry.is_published and submission.status == 'accepted' %}
+                    <a href="{% url 'submissions:my-program' %}">Посмотреть время выступления</a>
+                {% endif %}
+            </div>
         </section>
         <div class="submission-side">
             {% if review_form %}

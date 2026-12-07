@@ -2,6 +2,8 @@ from django.contrib.auth.models import Group, User
 from django.test import TestCase
 from django.urls import reverse
 
+from .models import Feedback
+from .navigation import PORTAL_MENU
 from .roles import ORGANIZERS_GROUP, Role
 
 
@@ -99,3 +101,35 @@ class AccountAccessTests(TestCase):
             self.client.get(cabinet_url),
             f"{reverse('accounts:login')}?next={cabinet_url}",
         )
+
+
+class PublicPagesTests(TestCase):
+    def test_guest_can_use_all_menu_items(self):
+        routes = [reverse(route) for route, _ in PORTAL_MENU]
+        self.assertEqual(len(set(routes)), 10)
+        for route in routes:
+            with self.subTest(route=route):
+                response = self.client.get(route)
+                self.assertContains(response, 'aria-label="Разделы портала"')
+                self.assertContains(response, 'aria-label="Путь к странице"')
+                self.assertContains(response, 'Курчанов Иван Сергеевич')
+                self.assertContains(response, f'href="{route}" aria-current="page"')
+
+    def test_feedback_requires_valid_fields_and_is_only_visible_to_admin(self):
+        contacts_url = reverse('accounts:contacts')
+        data = {
+            'name': 'Учебный участник',
+            'email': 'test@example.invalid',
+            'subject': 'Вопрос о регистрации',
+            'text': 'Как изменить имя в учётной записи?',
+        }
+        self.assertEqual(self.client.post(contacts_url, {**data, 'email': 'без-адреса'}).status_code, 200)
+        self.assertFalse(Feedback.objects.exists())
+        self.assertRedirects(self.client.post(contacts_url, data), contacts_url)
+        self.assertEqual(Feedback.objects.get().text, data['text'])
+
+        inbox = reverse('admin:accounts_feedback_changelist')
+        self.client.force_login(User.objects.create_user(username='guest'))
+        self.assertEqual(self.client.get(inbox).status_code, 302)
+        self.client.force_login(User.objects.create_superuser(username='moderator'))
+        self.assertContains(self.client.get(inbox), data['subject'])

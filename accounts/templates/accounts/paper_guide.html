@@ -1,0 +1,21 @@
+{% extends 'accounts/public_page.html' %}
+
+{% block page_intro %}<p>Что требуется заполнить и какой файл можно приложить к заявке.</p>{% endblock %}
+
+{% block page_content %}
+    <div class="information-grid">
+        <article class="panel information-card">
+            <h2>Поля заявки</h2>
+            <ul class="content-list">
+                <li>Название доклада до 200 символов.</li>
+                <li>Аннотация до 2 000 символов. Укажите цель работы и её основные результаты.</li>
+                <li>Секция, соответствующая содержанию доклада.</li>
+            </ul>
+        </article>
+        <article class="panel information-card">
+            <h2>Файл доклада</h2>
+            <p>Поддерживаются PDF и DOCX размером до 10 МБ. Перед отправкой откройте файл и проверьте, что загружается нужная версия.</p>
+            <p>При доработке прикрепите исправленный файл в карточке существующей заявки.</p>
+        </article>
+    </div>
+{% endblock %}

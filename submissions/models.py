@@ -12,6 +12,9 @@ def submission_attachment_path(instance, filename):
 class Conference(models.Model):
     title = models.CharField('Название', max_length=200)
     slug = models.SlugField('Краткий идентификатор', max_length=80, unique=True)
+    description = models.TextField('Описание', max_length=2000, blank=True)
+    submission_deadline = models.DateField('Срок подачи докладов', null=True, blank=True)
+    event_date = models.DateField('Дата конференции', null=True, blank=True)
     organizers = models.ManyToManyField(
         settings.AUTH_USER_MODEL,
         verbose_name='Организаторы',
@@ -111,3 +114,39 @@ class SubmissionRevision(models.Model):
         constraints = [
             models.UniqueConstraint(fields=['submission', 'version'], name='unique_submission_revision_version'),
         ]
+
+
+class ProgramEntry(models.Model):
+    submission = models.OneToOneField(
+        Submission, on_delete=models.CASCADE, related_name='program_entry',
+    )
+    starts_at = models.DateTimeField('Время выступления')
+    room = models.CharField('Аудитория или площадка', max_length=160)
+    is_published = models.BooleanField('Показать в открытой программе', default=False)
+
+    class Meta:
+        ordering = ['starts_at', 'pk']
+
+
+class SubmissionMessage(models.Model):
+    submission = models.ForeignKey(Submission, on_delete=models.CASCADE, related_name='messages')
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    text = models.TextField('Сообщение', max_length=2000)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['created_at', 'pk']
+
+
+class Notification(models.Model):
+    recipient = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='portal_notifications',
+    )
+    submission = models.ForeignKey(Submission, on_delete=models.CASCADE)
+    text = models.CharField(max_length=200)
+    opens_conversation = models.BooleanField(default=False)
+    is_read = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at', '-pk']

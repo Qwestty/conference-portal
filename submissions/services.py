@@ -1,10 +1,27 @@
 from django.db import DatabaseError, transaction
 
-from .models import Submission, SubmissionReview, SubmissionRevision
+from accounts.roles import ORGANIZERS_GROUP
+
+from .models import Notification, Submission, SubmissionReview, SubmissionRevision
 
 
 class SubmissionChanged(Exception):
     pass
+
+
+def notify_organizers(submission, text, *, opens_conversation=False):
+    organizers = submission.section.conference.organizers.filter(
+        groups__name=ORGANIZERS_GROUP, is_superuser=False, is_active=True,
+    )
+    Notification.objects.bulk_create([
+        Notification(
+            recipient_id=organizer_id,
+            submission=submission,
+            text=text,
+            opens_conversation=opens_conversation,
+        )
+        for organizer_id in organizers.values_list('pk', flat=True)
+    ])
 
 
 @transaction.atomic
@@ -25,6 +42,11 @@ def record_review(submissions, submission, organizer, *, decision, comment, vers
         decision=decision,
         comment=comment,
         version=version,
+    )
+    Notification.objects.create(
+        recipient=submission.author,
+        submission=submission,
+        text=f'Решение по заявке: {Submission.Status(decision).label}',
     )
 
 
@@ -56,6 +78,7 @@ def resubmit_file(submissions, submission, *, attachment, version):
                 raise SubmissionChanged
 
             previous.save()
+            notify_organizers(submission, 'Участник загрузил исправленный доклад')
     except (DatabaseError, SubmissionChanged):
         submission.attachment.delete(save=False)
         raise

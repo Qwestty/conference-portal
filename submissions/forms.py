@@ -3,7 +3,7 @@ from zipfile import BadZipFile, ZipFile
 
 from django import forms
 
-from .models import Section, Submission
+from .models import Conference, ProgramEntry, Section, Submission, SubmissionMessage
 
 
 MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024
@@ -98,3 +98,33 @@ class RevisionForm(VersionForm):
         validators=[validate_attachment],
         widget=forms.FileInput(attrs={'accept': '.pdf,.docx'}),
     )
+
+
+class SubmissionMessageForm(forms.ModelForm):
+    class Meta:
+        model = SubmissionMessage
+        fields = ['text']
+        widgets = {'text': forms.Textarea(attrs={'rows': 4})}
+
+
+class ProgramEntryForm(forms.ModelForm):
+    class Meta:
+        model = ProgramEntry
+        fields = ['starts_at', 'room', 'is_published']
+        widgets = {
+            'starts_at': forms.DateTimeInput(format='%Y-%m-%dT%H:%M', attrs={'type': 'datetime-local'}),
+        }
+        help_texts = {'starts_at': 'Укажи время по Москве.'}
+
+
+class ReportForm(forms.Form):
+    conference = forms.ModelChoiceField(label='Конференция', queryset=Conference.objects.none())
+    status = forms.ChoiceField(
+        label='Статус заявки',
+        choices=[('', 'Все статусы'), *Submission.Status.choices],
+        required=False,
+    )
+
+    def __init__(self, *args, conferences, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['conference'].queryset = conferences

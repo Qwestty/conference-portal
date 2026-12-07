@@ -1,14 +1,30 @@
+from os import environ
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
+
 BASE_DIR = Path(__file__).resolve().parent.parent
+DATA_DIR = Path(environ.get('PORTAL_DATA_DIR', BASE_DIR))
 
+DEBUG = environ.get('DJANGO_DEBUG', '1') == '1'
+SECRET_KEY = environ.get('DJANGO_SECRET_KEY')
+if not SECRET_KEY:
+    if not DEBUG:
+        raise ImproperlyConfigured('Задай DJANGO_SECRET_KEY для публичного сервера.')
+    SECRET_KEY = 'django-insecure-nnfw%bok03yf64!4=w6)$i7%v$ytk07c4&_%jkvwqy)iv3@=!#'
 
-# Для публичного сервера нужен отдельный SECRET_KEY и DEBUG = False.
-SECRET_KEY = 'django-insecure-nnfw%bok03yf64!4=w6)$i7%v$ytk07c4&_%jkvwqy)iv3@=!#'
+local_hosts = '127.0.0.1,localhost,[::1]' if DEBUG else ''
+ALLOWED_HOSTS = [host.strip() for host in environ.get('DJANGO_ALLOWED_HOSTS', local_hosts).split(',') if host.strip()]
+if not DEBUG and not ALLOWED_HOSTS:
+    raise ImproperlyConfigured('Задай DJANGO_ALLOWED_HOSTS для публичного сервера.')
 
-DEBUG = True
-
-ALLOWED_HOSTS = []
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip() for origin in environ.get('DJANGO_CSRF_TRUSTED_ORIGINS', '').split(',') if origin.strip()
+]
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
+SECURE_SSL_REDIRECT = not DEBUG and environ.get('PORTAL_HTTPS_AT_PROXY') != '1'
+SECURE_HSTS_SECONDS = 3600 if not DEBUG else 0
 
 
 INSTALLED_APPS = [
@@ -44,6 +60,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'accounts.navigation.portal_menu',
             ],
         },
     },
@@ -55,7 +72,7 @@ WSGI_APPLICATION = 'config.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'NAME': DATA_DIR / 'db.sqlite3',
     }
 }
 
@@ -86,7 +103,8 @@ USE_TZ = True
 
 
 STATIC_URL = '/static/'
-MEDIA_ROOT = BASE_DIR / 'media'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+MEDIA_ROOT = DATA_DIR / 'media'
 
 LOGIN_URL = 'accounts:login'
 LOGIN_REDIRECT_URL = 'accounts:dashboard'

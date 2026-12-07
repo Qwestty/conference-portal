@@ -12,7 +12,7 @@ class SectionInline(admin.TabularInline):
 
 @admin.register(Conference)
 class ConferenceAdmin(admin.ModelAdmin):
-    list_display = ['title', 'slug']
+    list_display = ['title', 'submission_deadline', 'event_date']
     prepopulated_fields = {'slug': ['title']}
     filter_horizontal = ['organizers']
     inlines = [SectionInline]

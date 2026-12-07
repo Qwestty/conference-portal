@@ -1,0 +1,39 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Управление программой{% endblock %}
+{% block breadcrumb_label %}Управление программой{% endblock %}
+
+{% block content %}
+    <header class="page-heading">
+        <div>
+            <h1>Управление программой</h1>
+            <p>Назначьте время принятым докладам своих конференций.</p>
+        </div>
+        <a class="nav-button" href="{% url 'accounts:program' %}">Открытая программа</a>
+    </header>
+    <section class="panel readable-panel">
+        <ul class="feature-list program-list">
+            {% for submission in submissions %}
+                <li>
+                    <h2>{{ submission.title }}</h2>
+                    <p>{{ submission.section.conference.title }} · {{ submission.section.title }}</p>
+                    {% if submission.program_entry %}
+                        <p>
+                            {{ submission.program_entry.starts_at|date:'d.m.Y H:i' }} · {{ submission.program_entry.room }}
+                            · {% if submission.program_entry.is_published %}Опубликовано{% else %}Черновик{% endif %}
+                        </p>
+                    {% else %}
+                        <p>Время выступления ещё не назначено.</p>
+                    {% endif %}
+                    <div class="program-entry-actions">
+                        <a class="nav-button" href="{% url 'submissions:edit-program' submission.pk %}">
+                            {% if submission.program_entry %}Изменить{% else %}Назначить выступление{% endif %}
+                        </a>
+                    </div>
+                </li>
+            {% empty %}
+                <li>Принятые доклады появятся здесь после рассмотрения заявок.</li>
+            {% endfor %}
+        </ul>
+    </section>
+{% endblock %}

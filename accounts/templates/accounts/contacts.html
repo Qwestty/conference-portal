@@ -1,0 +1,13 @@
+{% extends 'accounts/public_page.html' %}
+
+{% block page_intro %}<p>Напишите администратору, если нужна помощь с учётной записью или работой портала.</p>{% endblock %}
+
+{% block page_content %}
+    <section class="panel readable-panel">
+        <form class="account-form" method="post">
+            {% csrf_token %}
+            {% include 'submissions/_fields.html' %}
+            <button type="submit" class="button">Отправить обращение</button>
+        </form>
+    </section>
+{% endblock %}

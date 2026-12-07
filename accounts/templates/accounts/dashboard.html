@@ -26,7 +26,6 @@
         </div>
     </section>
 
-    {% url 'submissions:program-list' as program_url %}
     <div class="cabinet-grid">
         {% if role == 'participant' %}
             <a class="cabinet-card" href="{% url 'submissions:create' %}">
@@ -41,11 +40,29 @@
                 <p>Открыть свои доклады и историю рассмотрения.</p>
                 <span class="card-arrow" aria-hidden="true">↗</span>
             </a>
+            <a class="cabinet-card" href="{% url 'submissions:my-program' %}">
+                <span class="guide-icon icon-calendar" aria-hidden="true"></span>
+                <h2>Мои выступления</h2>
+                <p>Проверить время и место выступлений по своим докладам.</p>
+                <span class="card-arrow" aria-hidden="true">↗</span>
+            </a>
         {% elif role == 'organizer' %}
             <a class="cabinet-card" href="{% url 'submissions:list' %}">
                 <span class="guide-icon icon-document" aria-hidden="true"></span>
                 <h2>Заявки конференций</h2>
                 <p>Посмотреть материалы, принять заявку или вернуть её на доработку.</p>
+                <span class="card-arrow" aria-hidden="true">↗</span>
+            </a>
+            <a class="cabinet-card" href="{% url 'submissions:manage-program' %}">
+                <span class="guide-icon icon-calendar" aria-hidden="true"></span>
+                <h2>Управление программой</h2>
+                <p>Назначить время принятым докладам и опубликовать расписание.</p>
+                <span class="card-arrow" aria-hidden="true">↗</span>
+            </a>
+            <a class="cabinet-card" href="{% url 'submissions:reports' %}">
+                <span class="guide-icon icon-document" aria-hidden="true"></span>
+                <h2>Отчёты</h2>
+                <p>Скачать список заявок по конференции в Excel.</p>
                 <span class="card-arrow" aria-hidden="true">↗</span>
             </a>
         {% else %}
@@ -61,12 +78,18 @@
                 <p>Настроить конференции и секции для подачи заявок.</p>
                 <span class="card-arrow" aria-hidden="true">↗</span>
             </a>
+            <a class="cabinet-card" href="{% url 'admin:accounts_feedback_changelist' %}">
+                <span class="guide-icon icon-document" aria-hidden="true"></span>
+                <h2>Обращения</h2>
+                <p>Просмотреть сообщения из формы обратной связи.</p>
+                <span class="card-arrow" aria-hidden="true">↗</span>
+            </a>
         {% endif %}
-        {% if program_url and role != 'administrator' %}
-            <a class="cabinet-card" href="{{ program_url }}">
-                <span class="guide-icon icon-calendar" aria-hidden="true"></span>
-                <h2>Программа конференций</h2>
-                <p>{% if role == 'organizer' %}Назначить время докладов и опубликовать расписание.{% else %}Посмотреть опубликованное расписание докладов.{% endif %}</p>
+        {% if role != 'administrator' %}
+            <a class="cabinet-card" href="{% url 'submissions:notifications' %}">
+                <span class="guide-icon icon-status" aria-hidden="true"></span>
+                <h2>Уведомления</h2>
+                <p>Посмотреть новые сообщения и изменения по заявкам.</p>
                 <span class="card-arrow" aria-hidden="true">↗</span>
             </a>
         {% endif %}

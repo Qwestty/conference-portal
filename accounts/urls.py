@@ -2,7 +2,7 @@ from django.contrib.auth.views import LoginView, LogoutView
 from django.urls import path
 from django.views.generic import TemplateView
 
-from . import views
+from . import public_views, views
 from .roles import Role
 
 
@@ -10,6 +10,31 @@ app_name = 'accounts'
 
 urlpatterns = [
     path('', TemplateView.as_view(template_name='accounts/home.html'), name='home'),
+    path('conferences/', public_views.conferences, name='conferences'),
+    path('sections/', public_views.sections, name='sections'),
+    path('dates/', public_views.dates, name='dates'),
+    path('program/', public_views.program, name='program'),
+    path('contacts/', public_views.contacts, name='contacts'),
+    path(
+        'participation/',
+        TemplateView.as_view(template_name='accounts/participation.html', extra_context={'page_title': 'Участие'}),
+        name='participation',
+    ),
+    path(
+        'paper-guide/',
+        TemplateView.as_view(template_name='accounts/paper_guide.html', extra_context={'page_title': 'Требования к докладу'}),
+        name='paper-guide',
+    ),
+    path(
+        'materials/',
+        TemplateView.as_view(template_name='accounts/materials.html', extra_context={'page_title': 'Памятка участника'}),
+        name='materials',
+    ),
+    path(
+        'faq/',
+        TemplateView.as_view(template_name='accounts/faq.html', extra_context={'page_title': 'Частые вопросы'}),
+        name='faq',
+    ),
     path('register/', views.register, name='register'),
     path(
         'login/',

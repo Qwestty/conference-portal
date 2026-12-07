@@ -1,0 +1,26 @@
+{% extends 'accounts/public_page.html' %}
+
+{% block page_content %}
+    <div class="faq-list">
+        <details class="faq-item" name="portal-faq">
+            <summary>В каком формате отправлять доклад?</summary>
+            <p>Прикрепите PDF или DOCX размером до 10 МБ. Поля заявки перечислены в разделе <a href="{% url 'accounts:paper-guide' %}">«Требования к докладу»</a>.</p>
+        </details>
+        <details class="faq-item" name="portal-faq">
+            <summary>Где посмотреть результат рассмотрения?</summary>
+            <p>Откройте «Мои заявки» в личном кабинете и выберите доклад. В карточке видны статус и история рассмотрения.</p>
+        </details>
+        <details class="faq-item" name="portal-faq">
+            <summary>Что делать, если доклад вернули на доработку?</summary>
+            <p>Прочитайте замечания, исправьте доклад и загрузите файл в ту же карточку. Портал сохранит предыдущую версию.</p>
+        </details>
+        <details class="faq-item" name="portal-faq">
+            <summary>Как связаться с организатором по заявке?</summary>
+            <p>Откройте карточку доклада и нажмите «Переписка по заявке». Ответ появится в этом же разделе.</p>
+        </details>
+        <details class="faq-item" name="portal-faq">
+            <summary>Как получить доступ организатора?</summary>
+            <p>Оставьте запрос через <a href="{% url 'accounts:contacts' %}">форму обратной связи</a>. Администратор может назначить роль и закрепить за вами конференцию.</p>
+        </details>
+    </div>
+{% endblock %}

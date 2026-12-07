@@ -1,0 +1,25 @@
+{% extends 'accounts/public_page.html' %}
+
+{% block page_intro %}<p>Мероприятия, для которых открыт раздел подачи докладов на портале.</p>{% endblock %}
+
+{% block page_content %}
+    <div class="information-grid">
+        {% for conference in conferences %}
+            <article class="panel information-card">
+                <h2>{{ conference.title }}</h2>
+                {% if conference.description %}
+                    <p>{{ conference.description|linebreaksbr }}</p>
+                {% endif %}
+                {% if conference.event_date %}
+                    <p class="muted">Дата проведения {{ conference.event_date|date:'d.m.Y' }}</p>
+                {% endif %}
+                <a href="{% url 'accounts:sections' %}#conference-{{ conference.pk }}">Смотреть секции</a>
+            </article>
+        {% empty %}
+            <div class="panel empty-panel">
+                <p>Конференции появятся здесь после их добавления администратором.</p>
+                <a href="{% url 'accounts:participation' %}">Познакомиться с порядком участия</a>
+            </div>
+        {% endfor %}
+    </div>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends 'accounts/public_page.html' %}
+
+{% block page_intro %}
+    {% if personal_program %}
+        <p>Ваши доклады, опубликованные в программе. Время указано по Москве.</p>
+    {% else %}
+        <p>Опубликованные выступления. Время указано по Москве.</p>
+    {% endif %}
+{% endblock %}
+
+{% block page_content %}
+    <section class="panel readable-panel">
+        {% if entries %}
+            <ol class="feature-list schedule-list">
+                {% for entry in entries %}
+                    <li class="schedule-item">
+                        <time datetime="{{ entry.starts_at|date:'c' }}">{{ entry.starts_at|date:'d.m.Y H:i' }}</time>
+                        <div>
+                            <h2>{{ entry.submission.title }}</h2>
+                            <p>{{ entry.submission.section.conference.title }}</p>
+                            <p class="muted">{{ entry.submission.section.title }} · {{ entry.room }}</p>
+                        </div>
+                    </li>
+                {% endfor %}
+            </ol>
+        {% elif personal_program %}
+            <p>Здесь появятся выступления по вашим докладам после публикации программы.</p>
+            <a href="{% url 'accounts:program' %}">Открыть общую программу</a>
+        {% else %}
+            <p>Программа появится после того, как организаторы назначат время принятым докладам и опубликуют расписание.</p>
+            <a href="{% url 'accounts:dates' %}">Смотреть даты конференций</a>
+        {% endif %}
+    </section>
+{% endblock %}

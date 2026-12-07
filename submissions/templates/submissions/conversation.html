@@ -1,0 +1,45 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Переписка · Заявка №{{ submission.pk }}{% endblock %}
+{% block breadcrumb %}
+    <nav class="breadcrumbs" aria-label="Путь к странице">
+        <a href="{% url 'accounts:home' %}">Главная</a>
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'submissions:detail' submission.pk %}">Заявка №{{ submission.pk }}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Переписка</span>
+    </nav>
+{% endblock %}
+
+{% block content %}
+    <header class="page-heading">
+        <div>
+            <h1>Переписка по заявке</h1>
+            <p>{{ submission.title }}</p>
+        </div>
+        <a class="nav-button" href="{% url 'submissions:detail' submission.pk %}">К заявке</a>
+    </header>
+    <section class="panel readable-panel">
+        {% if conversation_messages %}
+            <ol class="feature-list conversation-list">
+                {% for item in conversation_messages %}
+                    <li class="conversation-item{% if item.author_id == user.pk %} own-message{% endif %}">
+                        <div class="message-meta">
+                            <strong>{{ item.author.get_username }}</strong>
+                            <span>{% if item.author_id == submission.author_id %}Участник{% else %}Организатор{% endif %}</span>
+                            <time datetime="{{ item.created_at|date:'c' }}">{{ item.created_at|date:'d.m.Y H:i' }}</time>
+                        </div>
+                        <p>{{ item.text|linebreaksbr }}</p>
+                    </li>
+                {% endfor %}
+            </ol>
+        {% else %}
+            <p>Здесь можно уточнить детали доклада и участия в конференции.</p>
+        {% endif %}
+        <form class="account-form section-form" method="post">
+            {% csrf_token %}
+            {% include 'submissions/_fields.html' %}
+            <button type="submit" class="button">Отправить сообщение</button>
+        </form>
+    </section>
+{% endblock %}

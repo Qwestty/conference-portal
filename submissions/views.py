@@ -1,6 +1,7 @@
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
-from django.db import DatabaseError
+from django.core.paginator import Paginator
+from django.db import DatabaseError, transaction
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.cache import never_cache
@@ -8,9 +9,9 @@ from django.views.decorators.http import require_http_methods, require_safe
 
 from accounts.roles import Role, role_for
 
-from .forms import ReviewForm, RevisionForm, SubmissionForm
-from .models import Submission
-from .services import SubmissionChanged, record_review, resubmit_file
+from .forms import ReviewForm, RevisionForm, SubmissionForm, SubmissionMessageForm
+from .models import Notification, Submission
+from .services import SubmissionChanged, notify_organizers, record_review, resubmit_file
 
 
 def accessible_submissions(user, role):
@@ -58,7 +59,9 @@ def create_submission(request):
         submission.attachment.save(attachment.name, attachment, save=False)
 
         try:
-            submission.save()
+            with transaction.atomic():
+                submission.save()
+                notify_organizers(submission, 'Подана новая заявка')
         except DatabaseError:
             submission.attachment.delete(save=False)
             raise
@@ -162,6 +165,57 @@ def revise_submission(request, pk):
         return render_detail(request, current_submission, role, status=409)
 
     return redirect('submissions:detail', pk=pk)
+
+
+@never_cache
+@login_required
+@require_http_methods(['GET', 'POST'])
+def conversation(request, pk):
+    role = role_for(request.user)
+    submission = get_object_or_404(accessible_submissions(request.user, role), pk=pk)
+    form = SubmissionMessageForm(request.POST if request.method == 'POST' else None)
+
+    if form.is_bound and form.is_valid():
+        with transaction.atomic():
+            message = form.save(commit=False)
+            message.submission = submission
+            message.author = request.user
+            message.save()
+            if role == Role.PARTICIPANT:
+                notify_organizers(submission, 'Сообщение от участника', opens_conversation=True)
+            else:
+                Notification.objects.create(
+                    recipient=submission.author,
+                    submission=submission,
+                    text='Сообщение от организатора',
+                    opens_conversation=True,
+                )
+        return redirect('submissions:conversation', pk=pk)
+
+    return render(request, 'submissions/conversation.html', {
+        'form': form,
+        'submission': submission,
+        'conversation_messages': submission.messages.select_related('author'),
+    })
+
+
+@never_cache
+@login_required
+@require_http_methods(['GET', 'POST'])
+def notifications(request):
+    role = role_for(request.user)
+    accessible = accessible_submissions(request.user, role)
+    inbox = request.user.portal_notifications.filter(submission__in=accessible)
+    unread = inbox.filter(is_read=False)
+
+    if request.method == 'POST':
+        unread.update(is_read=True)
+        return redirect('submissions:notifications')
+
+    return render(request, 'submissions/notifications.html', {
+        'page': Paginator(inbox.select_related('submission'), 20).get_page(request.GET.get('page')),
+        'unread_count': unread.count(),
+    })
 
 
 @never_cache

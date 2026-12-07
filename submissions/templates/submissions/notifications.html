@@ -1,0 +1,43 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Уведомления{% endblock %}
+{% block breadcrumb_label %}Уведомления{% endblock %}
+
+{% block content %}
+    <header class="page-heading">
+        <div>
+            <h1>Уведомления</h1>
+            {% if unread_count %}<p>Непрочитанных {{ unread_count }}</p>{% endif %}
+        </div>
+        {% if unread_count %}
+            <form method="post">
+                {% csrf_token %}
+                <button class="nav-button" type="submit">Отметить все прочитанными</button>
+            </form>
+        {% endif %}
+    </header>
+    <section class="panel readable-panel">
+        <ul class="feature-list notification-list">
+            {% for item in page %}
+                <li{% if not item.is_read %} class="unread-notice"{% endif %}>
+                    {% if item.opens_conversation %}
+                        <a href="{% url 'submissions:conversation' item.submission_id %}">{{ item.text }}</a>
+                    {% else %}
+                        <a href="{% url 'submissions:detail' item.submission_id %}">{{ item.text }}</a>
+                    {% endif %}
+                    <p>{{ item.submission.title }}</p>
+                    <time datetime="{{ item.created_at|date:'c' }}">{{ item.created_at|date:'d.m.Y H:i' }}</time>
+                </li>
+            {% empty %}
+                <li>Уведомления появятся при изменении заявки или получении сообщения.</li>
+            {% endfor %}
+        </ul>
+        {% if page.has_other_pages %}
+            <nav class="actions" aria-label="Страницы уведомлений">
+                {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">Назад</a>{% endif %}
+                <span>Страница {{ page.number }} из {{ page.paginator.num_pages }}</span>
+                {% if page.has_next %}<a href="?page={{ page.next_page_number }}">Далее</a>{% endif %}
+            </nav>
+        {% endif %}
+    </section>
+{% endblock %}

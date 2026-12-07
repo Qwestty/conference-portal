@@ -1,0 +1,14 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}{{ page_title }} · Научный портал{% endblock %}
+{% block breadcrumb_label %}{{ page_title }}{% endblock %}
+
+{% block content %}
+    <header class="page-heading public-heading">
+        <div>
+            <h1>{{ page_title }}</h1>
+            {% block page_intro %}{% endblock %}
+        </div>
+    </header>
+    {% block page_content %}{% endblock %}
+{% endblock %}

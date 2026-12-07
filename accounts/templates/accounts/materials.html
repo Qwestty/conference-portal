@@ -1,0 +1,25 @@
+{% extends 'accounts/public_page.html' %}
+
+{% block page_intro %}<p>Короткий список проверок перед отправкой материалов и выступлением.</p>{% endblock %}
+
+{% block page_content %}
+    <div class="information-grid">
+        <article class="panel information-card">
+            <h2>Перед подачей</h2>
+            <ul class="content-list">
+                <li>Сверьте название в заявке с названием внутри доклада.</li>
+                <li>Убедитесь, что аннотация описывает цель и результаты исследования.</li>
+                <li>Проверьте, что в файле открываются таблицы и рисунки.</li>
+                <li>Сохраните исходник, чтобы внести правки при доработке.</li>
+            </ul>
+        </article>
+        <article class="panel information-card">
+            <h2>После принятия</h2>
+            <ul class="content-list">
+                <li>Подготовьте краткое выступление с выводами и иллюстрациями.</li>
+                <li>Сверьте время и аудиторию с опубликованной <a href="{% url 'accounts:program' %}">программой</a>.</li>
+                <li>Организационные вопросы задавайте в переписке по заявке.</li>
+            </ul>
+        </article>
+    </div>
+{% endblock %}

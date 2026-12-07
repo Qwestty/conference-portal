@@ -1,0 +1,15 @@
+{% extends 'accounts/base.html' %}
+
+{% block title %}Отчёты по конференциям{% endblock %}
+{% block breadcrumb_label %}Отчёты{% endblock %}
+
+{% block content %}
+    <section class="panel readable-panel">
+        <h1>Отчёты по конференциям</h1>
+        <p>Выберите конференцию и при необходимости отфильтруйте заявки по статусу.</p>
+        <form class="account-form section-form" method="get">
+            {% include 'submissions/_fields.html' %}
+            <button class="button" type="submit">Скачать Excel</button>
+        </form>
+    </section>
+{% endblock %}

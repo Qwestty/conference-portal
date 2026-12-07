@@ -1,0 +1,23 @@
+{% extends 'accounts/public_page.html' %}
+
+{% block page_intro %}<p>Порядок подачи и рассмотрения доклада на портале.</p>{% endblock %}
+
+{% block page_content %}
+    <article class="panel readable-panel">
+        <ol class="content-list">
+            <li>Создайте учётную запись и войдите в личный кабинет участника.</li>
+            <li>Выберите <a href="{% url 'accounts:sections' %}">секцию</a> и проверьте <a href="{% url 'accounts:dates' %}">срок подачи</a>.</li>
+            <li>Откройте «Подать заявку». Укажите название и аннотацию, приложите файл доклада.</li>
+            <li>Проверьте уведомления после рассмотрения. В карточке заявки можно прочитать решение и задать вопрос организатору.</li>
+            <li>Если нужна доработка, загрузите исправленный файл в ту же заявку. После принятия проверьте дату и время в программе конференции.</li>
+        </ol>
+        <div class="actions">
+            {% if user.is_authenticated %}
+                <a class="button" href="{% url 'accounts:dashboard' %}">Открыть личный кабинет</a>
+            {% else %}
+                <a class="button" href="{% url 'accounts:register' %}">Зарегистрироваться</a>
+            {% endif %}
+            <a href="{% url 'accounts:paper-guide' %}">Требования к докладу</a>
+        </div>
+    </article>
+{% endblock %}

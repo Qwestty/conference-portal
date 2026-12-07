@@ -17,7 +17,7 @@
                 <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
                 <span>Научный портал</span>
             </a>
-            <nav class="site-nav" aria-label="Основное меню">
+            <nav class="site-nav" aria-label="Учётная запись">
                 {% if user.is_authenticated %}
                     <a class="nav-link" href="{% url 'accounts:dashboard' %}">Личный кабинет</a>
                     <form method="post" action="{% url 'accounts:logout' %}">
@@ -25,11 +25,19 @@
                         <button class="nav-button" type="submit">Выйти</button>
                     </form>
                 {% else %}
-                    <a class="nav-link nav-guide" href="{% url 'accounts:home' %}#participation">Как участвовать</a>
+                    <a class="nav-link" href="{% url 'accounts:register' %}">Регистрация</a>
                     <a class="nav-button" href="{% url 'accounts:login' %}">Войти <span aria-hidden="true">↗</span></a>
                 {% endif %}
             </nav>
         </div>
+        <nav class="portal-menu" aria-label="Разделы портала">
+            <ul class="shell menu-links">
+                {% for route, label in portal_menu %}
+                    {% url route as menu_url %}
+                    <li><a href="{{ menu_url }}"{% if request.path == menu_url %} aria-current="page"{% endif %}>{{ label }}</a></li>
+                {% endfor %}
+            </ul>
+        </nav>
     </header>
     <main id="main-content" class="shell site-main {% block main_class %}{% endblock %}">
         {% block breadcrumb %}
@@ -39,11 +47,14 @@
                 <span aria-current="page">{% block breadcrumb_label %}{% endblock %}</span>
             </nav>
         {% endblock %}
+        {% for message in messages %}
+            <p class="form-success" role="status">{{ message }}</p>
+        {% endfor %}
         {% block content %}{% endblock %}
     </main>
     <footer class="shell site-footer">
         <span>Портал научных конференций</span>
-        <a href="{% url 'accounts:home' %}#faq">Частые вопросы</a>
+        <a href="{% url 'accounts:faq' %}">Частые вопросы</a>
         <span>Автор проекта — Курчанов Иван Сергеевич</span>
     </footer>
 </body>
